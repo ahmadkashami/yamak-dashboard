@@ -129,7 +129,7 @@ export default function useValidation() {
   const requiredMultiple= [v =>  v.length>0 || 'Item is required']
 
   const phoneRules = [
-    (value, phone, { label, country, example }) => !!value || `The Phone field is required.`,
+    value => !!value || `The Phone field is required.`,
   ];
   return {
     t,
@@ -150,7 +150,6 @@ export default function useValidation() {
     domainValidator
   }
 }
-
 
 
 
