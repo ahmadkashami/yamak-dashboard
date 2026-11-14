@@ -25,11 +25,41 @@
         <template #item.status="{ item }">
           <StatusChip :status="item.status" />
         </template>
-        <template #item.lastLogin="{ item }">
-          {{ formatDateTime(item.lastLogin) }}
-        </template>
         <template #item.createdAt="{ item }">
           {{ formatDateTime(item.createdAt) }}
+        </template>
+        <template #item.customerName="{ item }">
+          {{ item.user?.name || item.user?.email || '—' }}
+        </template>
+        <template #item.driverName="{ item }">
+          {{ item.driver?.name || '—' }}
+        </template>
+        <template #item.vehicleId="{ item }">
+          {{ item.vehicle?.labelNumber || item.vehicle?.modelName || item.vehicleId || '—' }}
+        </template>
+        <template #item.channel="{ item }">
+          {{ item.channel || '—' }}
+        </template>
+        <template #item.services="{ item }">
+          {{ servicesLabel(item.services) }}
+        </template>
+        <template #item.actions="{ item }">
+          <VBtn
+            variant="text"
+            icon
+            color="secondary"
+            @click="openDetails(item)"
+          >
+            <VIcon size="small">
+              mdi-eye
+            </VIcon>
+            <VTooltip
+              activator="parent"
+              location="top"
+            >
+              {{ $t('Details') }}
+            </VTooltip>
+          </VBtn>
         </template>
         <template #bottom>
           <Pagination
@@ -41,6 +71,58 @@
         </template>
       </VDataTable>
     </VCard>
+
+    <!-- Filters -->
+    <VRow class="mt-4 mb-2">
+      <VCol cols="12" sm="6" md="3">
+        <VTextField
+          v-model="searchQuery"
+          label="Search"
+          append-inner-icon="mdi-magnify"
+          clearable
+          dense
+        />
+      </VCol>
+      <VCol cols="12" sm="6" md="3">
+        <VTextField
+          v-model="statusFilter"
+          label="Status"
+          append-icon="mdi-filter"
+          clearable
+          dense
+        />
+      </VCol>
+      <VCol cols="12" sm="6" md="3">
+        <VTextField
+          v-model="channelFilter"
+          label="Channel"
+          append-icon="mdi-filter"
+          clearable
+          dense
+        />
+      </VCol>
+      <VCol cols="12" sm="6" md="3">
+        <VBtn
+          text
+          small
+          color="primary"
+          @click="fetchDataList"
+        >
+          {{ $t('Filter') }}
+        </VBtn>
+      </VCol>
+      <VCol cols="12" sm="6" md="3" class="text-end">
+        <VBtn
+          text
+          small
+          color="error"
+          @click="resetFilters"
+        >
+          {{ $t('Clear') }}
+        </VBtn>
+      </VCol>
+    </VRow>
+
     <VSnackbar
       v-model="isOutlinedSnackbarVisible"
       value
@@ -55,7 +137,8 @@
 </template>
 
 <script setup>
-import { onMounted } from 'vue'
+import { onMounted, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import useAppRequest from './useAppRequest'
 
 import BreadcrumbsComponent from '@/components/BreadcrumbsComponent.vue'
@@ -91,6 +174,9 @@ const {
   isOutlinedSnackbarVisible,
   msgSnackbarVisible,
   isOutlinedSnackbarColor,
+  statusFilter,
+  channelFilter,
+  searchQuery,
   fetchDataList,
   dataList,
   isOpenCreateDialog,
@@ -99,9 +185,47 @@ const {
   itemData,
   updateItemsPerPage,
   updateCurrentPage,
+  fetchRequestDetails,
+  route,
 } = useAppRequest()
+
+const router = useRouter()
+
+let searchTimer = null
+watch(searchQuery, () => {
+  clearTimeout(searchTimer)
+  searchTimer = setTimeout(() => {
+    currentPage.value = 1
+    fetchDataList()
+  }, 300)
+})
+
+// Watch filter changes and refetch
+watch([statusFilter, channelFilter], () => {
+  currentPage.value = 1
+  fetchDataList()
+})
 
 onMounted(() => {
   fetchDataList()
 })
+
+const servicesLabel = services => {
+  if (!Array.isArray(services) || services.length === 0) return '—'
+  return services
+    .map(service => service?.name?.en || service?.name?.ar || service?.name || '—')
+    .join(', ')
+}
+
+const openDetails = item => {
+  router.push({ name: 'app-requests-detail', params: { id: item.id } })
+}
+
+const resetFilters = () => {
+  searchQuery.value = ''
+  statusFilter.value = ''
+  channelFilter.value = ''
+  currentPage.value = 1
+  fetchDataList()
+}
 </script>

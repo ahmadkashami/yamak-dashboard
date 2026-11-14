@@ -8,11 +8,15 @@ export default function useAppRequest () {
   const route = useRoute()
 
   const tableColumns = [
-    { title: t('Name'), key: 'name' },
-    { title: t('Phone'), key: 'phone' },
-    { title: t('Email'), key: 'email' },
-    { title: t('Last Login'), key: 'lastLogin' },
-    { title: t('Created At'), key: 'createdAt' },
+    { title: t('Request No'), key: 'id' },
+    { title: t('Created'), key: 'createdAt' },
+    { title: t('Customer'), key: 'customerName' },
+    { title: t('Driver/Provider'), key: 'driverName' },
+    { title: t('Vehicle'), key: 'vehicleId' },
+    { title: t('Channel'), key: 'channel' },
+    { title: t('Current Status'), key: 'status' },
+    { title: t('Services'), key: 'services' },
+    { title: t('Actions'), key: 'actions' },
   ]
 
   const dataList = ref([])
@@ -22,9 +26,14 @@ export default function useAppRequest () {
   const pageInfo = ref({})
   const isOpenCreateDialog = ref(false)
   const isOpenUpdateDialog = ref(false)
+  const itemData = ref(null)
   const isOutlinedSnackbarVisible = ref(false)
   const msgSnackbarVisible = ref('')
   const isOutlinedSnackbarColor = ref('')
+
+  const statusFilter = ref('')
+  const channelFilter = ref('')
+  const searchQuery = ref('')
 
   const options = ref({
     sortBy: ['id'],
@@ -59,11 +68,15 @@ export default function useAppRequest () {
 
 
   const fetchDataList = () => {
+    loading.value = true
     store.dispatch('fetchAppRequests', {
       limit: itemsPerPage.value,
       page: currentPage.value ? currentPage.value : 1,
       sort: options.value.sortDesc? "DESC" : "ASC",
       companyId: route.params.id,
+      query: searchQuery.value || undefined,
+      status: statusFilter.value || undefined,
+      channel: channelFilter.value || undefined,
     })
       .then(response => {
         dataList.value = response.data.data.list
@@ -78,7 +91,17 @@ export default function useAppRequest () {
       })
   }
 
-  const itemData = ref(null)
+  const fetchRequestDetails = requestId => {
+    store.dispatch('fetchRequestDetails', requestId)
+      .then(response => {
+        itemData.value = response.data.data
+        isOpenUpdateDialog.value = true
+      }).catch(error => {
+        isOutlinedSnackbarVisible.value = true
+        msgSnackbarVisible.value = error.response.data.message
+        isOutlinedSnackbarColor.value = 'error'
+      })
+  }
 
   const updateItemsPerPage = value => {
     itemsPerPage.value = value
@@ -105,21 +128,19 @@ export default function useAppRequest () {
     itemsPerPage,
     isOutlinedSnackbarVisible,
     msgSnackbarVisible,
+    isOutlinedSnackbarColor,
+    statusFilter,
+    channelFilter,
+    searchQuery,
     fetchDataList,
     dataList,
-    isOutlinedSnackbarColor,
-    valid,
-    form,
-    validate,
-    modelObject,
     isOpenCreateDialog,
-    resetForm,
-    itemData,
-    editItem,
     isOpenUpdateDialog,
-    t,
+    editItem,
+    itemData,
     updateItemsPerPage,
     updateCurrentPage,
     route,
+    fetchRequestDetails,
   }
 }

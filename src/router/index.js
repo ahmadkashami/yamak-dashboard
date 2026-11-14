@@ -52,6 +52,16 @@ const router = createRouter({
       },
     },
     {
+      path: '/app-requests/detail/:id',
+      name: 'app-requests-detail',
+      component: () => import('../views/app-requests/RequestDetails.vue'),
+      meta: {
+        resource: 'AppRequests',
+        action: 'read',
+        layout: 'default',
+      },
+    },
+    {
       path: '/app-setting',
       name: 'app-setting',
       component: () => import('../views/app-setting/Index.vue'),
@@ -121,10 +131,10 @@ const router = createRouter({
         layout: 'blank',
       },
     },
-
   ],
-})
 
+
+})
 
 
 router.beforeEach((to, _, next) => {
