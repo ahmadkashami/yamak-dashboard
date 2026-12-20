@@ -1,5 +1,28 @@
 # Project Context
 
+## Cleanup acceptance checkpoint
+
+2026-12-20: owner accepted cleanup/consolidation with documented limitations and authorized selective local cleanup/documentation commits only. Existing application work remains uncommitted. See [PROJECT_PLAN.md](PROJECT_PLAN.md) for the current checkpoint scope. STOP after the checkpoint for owner review; no B7.6e continuation, database access or automated testing.
+
+
+## Current documentation and workflow
+
+The [canonical project plan](PROJECT_PLAN.md) contains the current owner-approved manual testing policy and cleanup stop gate. Earlier execution instructions below are historical; they do not authorize automated tests or database access.
+
+## Current state and next step
+
+- Cleanup and documentation consolidation: implemented; verification is recorded in the cleanup report.
+- Owner/runtime acceptance: Not Run in this task. Historical feature statuses and limitations are preserved below/in linked records.
+- B7.6e/B7.6f work: preserved; no runtime continuation authorized.
+- Next step: owner review of cleanup results. STOP until acceptance; no automatic feature work or database operations.
+
+## Latest meaningful change
+
+2026-12-20: removed approved automated testing infrastructure; moved project documentation under `docs/`; updated root agent instructions and canonical plan. Application work, integration configuration and database protection preserved. Source/static verification only; see the plan-linked cleanup report.
+
+## Preserved project history
+
+
 ## Project Name
 yamak-dashboard
 

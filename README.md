@@ -1,5 +1,10 @@
 # yamak-dashboard (Admin Dashboard)
 
+## Project documentation and manual validation
+
+Use [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md) as the authoritative plan and [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) for verified context. Manual testing is owner-executed using the existing permanent environment/accounts/data. Automated tests are removed from the default workflow. Agents must not access databases or run database-dependent commands. Historical reports retain their original results.
+
+
 Vue 3 + Vuetify 4 admin dashboard for Yamak operators and managers. Connects to the Laravel backend dashboard API area.
 
 - **Framework:** Vue 3
